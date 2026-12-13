@@ -5,19 +5,19 @@ author:
 
 # If the repository is named <your-username>.github.io, leave baseurl empty.
 # If it has any other name, set baseurl to "/<repository-name>".
-url: ""
+url: "https://hamartiaaa06.github.io"
 baseurl: ""
 
 # Leave a url empty to hide that link.
 socials:
   - label: GitHub
-    url: ""
+    url: "https://github.com/Hamartiaaa06"
   - label: Instagram
-    url: ""
+    url: "https://www.instagram.com/riel.ctc/"
   - label: Email
-    url: ""        # mailto:you@example.com
+    url: "mailto:gabrielpolido1888@gmail.com"
   - label: Letterboxd
-    url: ""
+    url: "https://boxd.it/asw4r"
 
 # The shelf adds blank volumes until it holds at least this many books.
 shelf_min_volumes: 11
