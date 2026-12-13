@@ -1,0 +1,39 @@
+---
+layout: default
+styles: [pages]
+---
+{%- assign topic = site.data.topics[page.topic] -%}
+{%- assign posts = site.posts -%}
+{%- assign older = nil -%}
+{%- assign newer = nil -%}
+{%- for p in posts -%}
+  {%- if p.url == page.url -%}
+    {%- assign i = forloop.index0 -%}
+    {%- assign j = i | plus: 1 -%}
+    {%- if i > 0 -%}{%- assign k = i | minus: 1 -%}{%- assign newer = posts[k] -%}{%- endif -%}
+    {%- if j < posts.size -%}{%- assign older = posts[j] -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+<article class="post">
+  <header class="plate" style="--cloth: {{ topic.cloth }}; --ink: {{ topic.ink }};">
+    <p class="kicker">[ {{ topic.label | upcase }} · {{ page.date | date: "%-d %b %Y" | upcase }} ]</p>
+    <h1 class="plate-title">{{ page.title }}</h1>
+    {%- if page.subtitle %}
+    <p class="plate-subtitle">{{ page.subtitle }}</p>
+    {%- endif %}
+  </header>
+
+  <div class="prose">
+    {{ content }}
+  </div>
+
+  <nav class="post-nav" aria-label="More posts">
+    {%- if older %}
+    <a class="nav-older" href="{{ older.url | relative_url }}" rel="prev">[ ← older ]<span>{{ older.title }}</span></a>
+    {%- else %}<span class="nav-older"></span>{%- endif %}
+    <a class="nav-shelf" href="{{ '/' | relative_url }}#{{ page.slug }}">[ back to the shelf ]</a>
+    {%- if newer %}
+    <a class="nav-newer" href="{{ newer.url | relative_url }}" rel="next">[ newer → ]<span>{{ newer.title }}</span></a>
+    {%- else %}<span class="nav-newer"></span>{%- endif %}
+  </nav>
+</article>

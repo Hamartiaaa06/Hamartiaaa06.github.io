@@ -1,0 +1,13 @@
+---
+layout: default
+styles: [pages]
+---
+<article class="page">
+  <header class="page-head">
+    <p class="kicker">[ {{ page.title | upcase }} ]</p>
+    <h1 class="page-title">{{ page.title }}</h1>
+  </header>
+  <div class="prose">
+    {{ content }}
+  </div>
+</article>
