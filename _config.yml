@@ -38,7 +38,5 @@ defaults:
 
 exclude:
   - README.md
-  - CONTRACT.md
-  - todo.md
   - Gemfile
   - Gemfile.lock
