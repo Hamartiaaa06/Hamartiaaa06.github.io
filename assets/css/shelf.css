@@ -1,0 +1,480 @@
+/* Home page shelf. Reads the shared tokens from base.css (--paper, --ink, --ink-soft, --rule,
+   --font-display, --font-mono, --font-body). Cloth colours are the same in light and dark.
+   Sizes are unitless numbers multiplied by --u, so JS can lay the row out with the same maths. */
+
+.shelf {
+  --u: 0.6;
+  --sh: 450;   /* spine height */
+  --ch: 486;   /* cover height */
+  --cw: 320;   /* cover width */
+  --dp: 64;    /* book depth (3D side faces) */
+  --gap: 14;   /* room around the selected cover */
+  --bk: 10;    /* room between books, where the side faces show */
+  --p: calc(1px * var(--u));
+  --lift: 44px;
+  --dur: 0.65s;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --page-ink: var(--ink, #1b1a17);
+  --page-paper: var(--paper, #ebe9e2);
+  --tsize: clamp(2.4rem, 5.6vw, 6rem);
+  --shadow: rgba(40, 32, 22, 0.17);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 7rem);
+  padding-bottom: 4rem;
+  overflow-x: clip;
+  color: var(--page-ink);
+}
+html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
+
+@media (min-height: 640px) { .shelf { --u: 0.7; } }
+@media (min-height: 720px) { .shelf { --u: 0.8; } }
+@media (min-height: 800px) { .shelf { --u: 0.9; } }
+@media (min-height: 900px) { .shelf { --u: 1; } }
+@media (max-width: 700px) {
+  .shelf { --u: 0.68; --lift: 28px; padding-bottom: 6rem; }
+}
+
+.shelf [hidden] { display: none !important; }
+
+/* ---------- Title strip ---------- */
+
+.shelf__strip {
+  position: relative;
+  height: calc(var(--tsize) * 1.3);
+  margin-bottom: 1.2rem;
+  overflow: hidden;
+}
+.strip__track {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  white-space: nowrap;
+  transform: translateX(var(--sx, -50%));
+}
+.strip__item {
+  position: relative;
+  margin-inline: clamp(5rem, 9vw, 9rem);
+  font: italic 400 calc(var(--tsize) * min(1, 44 / var(--len, 1))) / 1.2 var(--font-display, serif);
+  letter-spacing: -0.02em;
+  color: var(--ink-soft, #5a5750);
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.5s;
+}
+.strip__item.is-selected {
+  font-style: normal;
+  color: var(--page-ink);
+  opacity: 1;
+  cursor: default;
+}
+.strip__tag {
+  position: absolute;
+  top: 0.45em;
+  left: 100%;
+  margin-left: 0.5rem;
+  font: 400 0.7rem / 1 var(--font-mono, monospace);
+  letter-spacing: 0;
+  color: var(--ink-soft, #5a5750);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.strip__item.is-selected .strip__tag { opacity: 1; }
+
+/* ---------- Stage and row ---------- */
+
+.shelf__stage {
+  position: relative;
+  height: calc((var(--ch) + 96) * var(--u) * 1px);
+  overflow: hidden;
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;
+}
+.shelf__row {
+  position: absolute;
+  left: 50%;
+  bottom: calc(66px * var(--u));
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  transform: translateX(var(--x, 0px));
+}
+
+/* The shelf carries on past the last real book: flat spines fill the rest of the viewport. */
+.shelf__row::before,
+.shelf__row::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 70vw;
+  height: calc(var(--sh) * var(--u) * 1px);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg,
+      #7c7260 0 calc(90 * var(--p)), #463f3a 0 calc(100 * var(--p)),
+      #5f4f57 0 calc(176 * var(--p)), #463f3a 0 calc(186 * var(--p)),
+      #8b8078 0 calc(286 * var(--p)), #463f3a 0 calc(296 * var(--p)),
+      #56606b 0 calc(380 * var(--p)), #463f3a 0 calc(390 * var(--p)),
+      #6d6577 0 calc(486 * var(--p)), #463f3a 0 calc(496 * var(--p)));
+}
+.shelf__row::before { right: 100%; }
+.shelf__row::after { left: 100%; }
+
+/* ---------- A book (blank volume or post) ---------- */
+
+.book {
+  --band: rgba(255, 255, 255, 0.16);
+  position: relative;
+  flex: none;
+  margin-right: calc(var(--bk) * var(--u) * 1px);
+  width: calc(var(--w) * var(--u) * 1px);
+  height: calc(var(--sh) * var(--u) * 1px);
+  transform-style: preserve-3d;
+  background-color: var(--cloth);
+  background-image:
+    linear-gradient(var(--band), var(--band)),
+    linear-gradient(var(--band), var(--band)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0, rgba(255, 255, 255, 0.07) 14%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+  background-position: center 6%, center 94%, 0 0, 0 0, 0 0;
+  background-size: 62% 1px, 62% 1px, 100% 100%, auto, auto;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.28), inset -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Side faces: the one that faces the middle of the screen shows through the perspective. */
+.book::before,
+.book::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--dp) * var(--u) * 1px);
+  background-color: var(--cloth);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.38));
+  backface-visibility: hidden;
+}
+.book::before { right: 100%; transform-origin: right center; transform: rotateY(-90deg); }
+.book::after { left: 100%; transform-origin: left center; transform: rotateY(90deg); }
+
+.book__shadow {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: calc(60px * var(--u));
+  background: linear-gradient(var(--shadow), transparent);
+  transform-origin: top left;
+  transform: skewX(28deg);
+  pointer-events: none;
+}
+
+.book.is-selected {
+  width: calc(var(--cw) * var(--u) * 1px);
+  height: calc(var(--ch) * var(--u) * 1px);
+  margin-inline: calc(var(--gap) * var(--u) * 1px);
+  transform: translateZ(var(--lift));
+}
+.book.is-selected .book__shadow { height: calc(110px * var(--u)); }
+
+.shelf.is-ready .book {
+  transition: width var(--dur) var(--ease), height var(--dur) var(--ease),
+    margin var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.shelf.is-ready .book.is-turning { animation: turn var(--dur) var(--ease); }
+@keyframes turn { from { transform: translateZ(0) rotateY(-32deg); } }
+.shelf.is-ready .shelf__row { transition: transform var(--dur) var(--ease); }
+
+/* ---------- Spine ---------- */
+
+.book__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+.book__face:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
+
+.spine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(16px * var(--u));
+  padding: calc(26px * var(--u)) 0 calc(24px * var(--u));
+  transition: opacity 0.35s 0.15s;
+}
+.spine__date {
+  writing-mode: vertical-rl;
+  font: 500 max(9px, calc(10px * var(--u))) / 1 var(--font-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.spine__title {
+  flex: 1;
+  min-height: 0;
+  writing-mode: vertical-rl;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 calc(27px * var(--u)) / 1.1 var(--font-display, serif);
+}
+.spine__mark {
+  display: grid;
+  place-items: center;
+  width: calc(30px * var(--u));
+  height: calc(30px * var(--u));
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: italic 400 calc(19px * var(--u)) / 1 var(--font-display, serif);
+  opacity: 0.85;
+}
+.book.is-selected .spine { opacity: 0; transition-delay: 0s; }
+
+/* ---------- Cover ---------- */
+
+.cover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  background-color: var(--cloth);
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0, rgba(0, 0, 0, 0) 1.2%, rgba(255, 255, 255, 0.1) 3.2%, rgba(0, 0, 0, 0.2) 4.6%, rgba(0, 0, 0, 0) 9%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+  transition: opacity 0.35s, visibility 0s 0.35s;
+}
+.book.is-selected .cover { opacity: 1; visibility: visible; transition-delay: 0.2s, 0s; }
+
+.cover__tab {
+  position: absolute;
+  top: 0;
+  right: calc(18px * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(32px * var(--u));
+  height: calc(40px * var(--u));
+  background: var(--ink);
+  color: var(--cloth);
+  font: italic 400 calc(22px * var(--u)) / 1 var(--font-display, serif);
+}
+.cover__head {
+  position: absolute;
+  top: calc(36px * var(--u));
+  left: calc(32px * var(--u));
+  width: 60%;
+}
+.cover__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 400 calc(26px * var(--u)) / 1.08 var(--font-display, serif);
+}
+.cover__subtitle {
+  display: block;
+  margin-top: calc(14px * var(--u));
+  font: italic 400 calc(17px * var(--u)) / 1.2 var(--font-display, serif);
+  opacity: 0.85;
+}
+.cover__subtitle::before {
+  content: "";
+  display: block;
+  width: calc(20px * var(--u));
+  height: 1px;
+  margin-bottom: calc(10px * var(--u));
+  background: currentColor;
+}
+.cover__motif {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: auto;
+  height: 40%;
+  opacity: 0.85;
+  transform: translateX(-50%);
+}
+.cover__motif.is-flipped { transform: translateX(-50%) scaleX(-1); }
+.cover__author {
+  position: absolute;
+  bottom: calc(28px * var(--u));
+  left: calc(32px * var(--u));
+  font: italic 400 calc(21px * var(--u)) / 1 var(--font-display, serif);
+}
+
+/* ---------- Pills and the About overlay (siblings of the link, shown on the selected cover) ---------- */
+
+.pills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 57%;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: calc(8px * var(--u));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0s 0.35s, top var(--dur) var(--ease);
+}
+.book.is-selected .pills { opacity: 1; visibility: visible; transition-delay: 0.25s, 0s, 0s; }
+.shelf[data-view="about"] .pills { top: 84%; }
+
+.pill {
+  padding: 0.62em 1.05em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--page-paper);
+  color: var(--page-ink);
+  font: 500 max(11px, calc(13px * var(--u))) / 1 var(--font-mono, monospace);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.pill:hover { transform: translateY(-1px); }
+.pill:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+
+.about {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: calc(40px * var(--u)) calc(32px * var(--u)) 0;
+  background-color: var(--cloth);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22));
+  color: var(--ink);
+}
+.about p { margin: 0; }
+.about__meta {
+  margin-bottom: calc(18px * var(--u)) !important;
+  font: 500 max(10px, calc(11px * var(--u))) / 1.5 var(--font-mono, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.about__text { font: 400 calc(20px * var(--u)) / 1.3 var(--font-display, serif); }
+
+/* ---------- Bottom bar ---------- */
+
+.shelf__bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  padding: 0.9rem clamp(1rem, 1.6vw, 1.6rem) 1rem;
+  background: var(--page-paper);
+  font: 400 0.8rem / 1.3 var(--font-mono, monospace);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.bar__now { flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar__actions { display: flex; gap: 1rem; white-space: nowrap; }
+.bar__open,
+.bar__all {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bar__open:hover,
+.bar__all:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.bar__open:focus-visible,
+.bar__all:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 3px; }
+.bar__sep { color: var(--rule, #bdb9ae); }
+.sign::before { content: "+"; }
+.bar__all[aria-expanded="true"] .sign::before { content: "\2212"; }
+@media (max-width: 700px) {
+  .bar__now { flex-basis: 100%; }
+  .bar__actions { width: 100%; justify-content: space-between; }
+  .bar__sep { display: none; }
+}
+
+/* ---------- List view (also the fallback without JS) ---------- */
+
+.shelf__list { padding: 2rem clamp(1rem, 4vw, 3rem) 1rem; }
+.list__heading {
+  margin: 0 0 1rem;
+  font: 400 0.8rem / 1 var(--font-mono, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.list__items { margin: 0; padding: 0; list-style: none; }
+.list__item {
+  display: grid;
+  grid-template-columns: 8rem 1fr auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule, #bdb9ae);
+}
+.list__date,
+.list__topic { font: 400 0.78rem / 1.3 var(--font-mono, monospace); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft, #5a5750); }
+.list__title {
+  color: var(--page-ink);
+  font: 400 clamp(1.6rem, 3vw, 2.4rem) / 1.1 var(--font-display, serif);
+  text-decoration: none;
+}
+.list__title:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+@media (max-width: 700px) {
+  .list__item { grid-template-columns: 1fr auto; }
+  .list__date { grid-column: 1 / -1; }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 700px) {
+  .shelf__strip { height: calc(var(--tsize) * 1.3 + 1rem); }
+  .strip__item { margin-inline: 3rem; padding-top: 1rem; font-size: calc(var(--tsize) * min(1, 22 / var(--len, 1))); }
+  .strip__tag { top: 0; left: auto; right: 0; margin: 0; }
+  .pills { top: 54%; flex-direction: column; align-items: center; }
+}
+
+/* ---------- With JS ---------- */
+
+.shelf.is-live .shelf__list {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding-bottom: 6rem;
+  overflow-y: auto;
+  background: var(--page-paper);
+}
+
+/* ---------- Without JS ---------- */
+
+.shelf:not(.is-live) .shelf__stage { overflow-x: auto; }
+.shelf:not(.is-live) .shelf__row { left: 0; transform: none; }
+.shelf:not(.is-live) .strip__item:not(.is-selected) { display: none; }
+.shelf:not(.is-live) .strip__track { transform: translateX(-50%); }
+.shelf:not(.is-live) .pill--about,
+.shelf:not(.is-live) .bar__all { display: none; }
+.shelf:not(.is-live) .shelf__bar { position: static; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf *,
+  .shelf *::before,
+  .shelf *::after { transition: none !important; animation: none !important; }
+}

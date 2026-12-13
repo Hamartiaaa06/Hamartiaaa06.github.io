@@ -1,0 +1,122 @@
+---
+layout: default
+styles: [shelf]
+scripts: [shelf]
+bare_footer: true
+---
+{%- comment -%}
+  Home page: a shelf of books, one per post (newest first), padded with blank
+  volumes. Colours come only from site.data.topics[post.topic]. shelf.js adds
+  the interaction; without it every spine is still a link and the list shows.
+{%- endcomment -%}
+{%- assign posts = site.posts -%}
+{%- assign min_volumes = site.shelf_min_volumes | default: 11 -%}
+{%- assign need = min_volumes | minus: posts.size -%}
+{%- if need < 0 -%}{%- assign need = 0 -%}{%- endif -%}
+{%- assign need_left = need | divided_by: 2 -%}
+{%- assign need_right = need | minus: need_left -%}
+{%- assign cloths = "#8b8078,#6d6577,#56606b,#7c7260,#5f4f57" | split: "," -%}
+{%- assign widths = "92,78,104,84,98,72" | split: "," -%}
+
+<div class="shelf" id="shelf">
+  <div class="shelf__strip" aria-hidden="true">
+    <div class="strip__track">
+      {%- for post in posts -%}
+        {%- assign t = site.data.topics[post.topic] -%}
+        <span class="strip__item{% if forloop.first %} is-selected{% endif %}" style="--len:{{ post.title | size }}">{{ post.title | escape }}<sup class="strip__tag">({{ t.label | default: post.topic | escape }})</sup></span>
+      {%- else -%}
+        <span class="strip__item is-selected">Nothing on the shelf yet</span>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <div class="shelf__stage">
+    <ul class="shelf__row" role="list">
+      {%- if need_left > 0 -%}
+        {%- for i in (1..need_left) -%}
+          {%- assign n = forloop.index0 -%}
+          {%- assign ci = n | modulo: cloths.size -%}
+          {%- assign wi = n | times: 3 | plus: 1 | modulo: widths.size -%}
+          <li class="book book--blank" aria-hidden="true" data-w="{{ widths[wi] }}" style="--w:{{ widths[wi] }};--cloth:{{ cloths[ci] }}"><span class="book__shadow"></span></li>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- for post in posts -%}
+        {%- assign t = site.data.topics[post.topic] -%}
+        {%- assign wi = forloop.index0 | times: 5 | modulo: widths.size -%}
+        {%- assign label = t.label | default: post.topic -%}
+        {%- assign flip = forloop.index0 | modulo: 2 -%}
+        <li class="book book--post{% if forloop.first %} is-selected{% endif %}" data-slug="{{ post.slug }}" data-title="{{ post.title | escape }}" data-w="{{ widths[wi] }}" style="--w:{{ widths[wi] }};--cloth:{{ t.cloth | default: '#5f6447' }};--ink:{{ t.ink | default: '#e3bf6a' }}">
+          <a class="book__face" href="{{ post.url | relative_url }}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="{{ post.title | escape }}, {{ label | escape }}, {{ post.date | date: '%-d %B %Y' }}">
+            <span class="spine" aria-hidden="true">
+              <time class="spine__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time>
+              <span class="spine__title">{{ post.title | escape }}</span>
+              <span class="spine__mark">G</span>
+            </span>
+            <span class="cover" aria-hidden="true">
+              <span class="cover__tab">G</span>
+              <span class="cover__head">
+                <span class="cover__title">{{ post.title | escape }}</span>
+                {%- if post.subtitle %}
+                <span class="cover__subtitle">{{ post.subtitle | escape }}</span>
+                {%- endif %}
+              </span>
+              <svg class="cover__motif{% if flip == 1 %} is-flipped{% endif %}" viewBox="0 0 60 300" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" focusable="false">
+                <path d="M30 14C48 44 12 74 30 104S48 164 30 194 12 254 30 284"/>
+                <path d="M30 104l-12-12M30 104l12-12M30 194l-12-12M30 194l12-12M30 44l9-6M30 244l-9 6"/>
+                <circle cx="30" cy="6" r="3"/>
+                <circle cx="30" cy="292" r="3" fill="currentColor"/>
+              </svg>
+              <span class="cover__author">{{ site.author.name | default: site.title | escape }}</span>
+            </span>
+          </a>
+          <div class="pills">
+            <a class="pill pill--open" href="{{ post.url | relative_url }}">+ Open post +</a>
+            <button class="pill pill--about" type="button" aria-expanded="false" aria-controls="about-{{ post.slug }}">+ About this +</button>
+          </div>
+          <div class="about" id="about-{{ post.slug }}" hidden>
+            <p class="about__meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %B %Y" }}</time> &middot; {{ label | escape }}</p>
+            <p class="about__text">{{ post.excerpt | strip_html | strip_newlines | truncatewords: 30 | escape_once }}</p>
+          </div>
+          <span class="book__shadow" aria-hidden="true"></span>
+        </li>
+      {%- endfor -%}
+
+      {%- if need_right > 0 -%}
+        {%- for i in (1..need_right) -%}
+          {%- assign n = forloop.index0 | plus: 2 -%}
+          {%- assign ci = n | modulo: cloths.size -%}
+          {%- assign wi = n | times: 3 | plus: 1 | modulo: widths.size -%}
+          <li class="book book--blank" aria-hidden="true" data-w="{{ widths[wi] }}" style="--w:{{ widths[wi] }};--cloth:{{ cloths[ci] }}"><span class="book__shadow"></span></li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+
+  <section class="shelf__list" id="shelf-list" aria-label="All posts">
+    <h2 class="list__heading">All posts</h2>
+    <ol class="list__items">
+      {%- for post in posts -%}
+        {%- assign t = site.data.topics[post.topic] -%}
+        <li class="list__item">
+          <time class="list__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time>
+          <a class="list__title" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+          <span class="list__topic">{{ t.label | default: post.topic | escape }}</span>
+        </li>
+      {%- else -%}
+        <li class="list__item">Nothing here yet. Check back soon.</li>
+      {%- endfor -%}
+    </ol>
+  </section>
+
+  <div class="shelf__bar">
+    <p class="bar__now" aria-live="polite"><span aria-hidden="true">[&#9656;]</span> <span class="bar__title">{% if posts.size > 0 %}{{ posts.first.title | escape }}{% else %}Nothing on the shelf yet{% endif %}</span></p>
+    {%- if posts.size > 0 %}
+    <div class="bar__actions">
+      <a class="bar__open" href="{{ posts.first.url | relative_url }}">Open post [+]</a>
+      <span class="bar__sep" aria-hidden="true">|</span>
+      <button class="bar__all" type="button" aria-expanded="false" aria-controls="shelf-list">All posts [<span class="sign" aria-hidden="true"></span>]</button>
+    </div>
+    {%- endif %}
+  </div>
+</div>
