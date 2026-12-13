@@ -12,17 +12,17 @@
 }
 .plate .kicker { opacity: .85; }
 .plate-title, .page-title {
-  font-family: var(--font-display); font-weight: 400; line-height: 1.02;
-  font-size: clamp(2.4rem, 9vw, 4rem); margin: 0; letter-spacing: -.01em;
+  font-family: var(--font-display); font-weight: var(--display-weight); line-height: .95;
+  font-size: clamp(2.4rem, 9vw, 4rem); margin: 0; letter-spacing: -.03em;
 }
 .plate-subtitle { font-family: var(--font-body); font-style: italic; font-size: 1.15rem; margin: .75rem 0 0; opacity: .9; }
 .page-head { border-bottom: 1px solid var(--rule); padding-bottom: 1.25rem; margin-bottom: 2rem; }
 .page-head .kicker { color: var(--ink-soft); }
 
-.prose { font-family: var(--font-body); font-size: 1.125rem; line-height: 1.7; color: var(--ink); overflow-wrap: break-word; }
+.prose { font-family: var(--font-body); font-size: 1.125rem; line-height: 1.45; color: var(--ink); overflow-wrap: break-word; }
 .prose > :first-child { margin-top: 0; }
 .prose p, .prose ul, .prose ol, .prose pre, .prose blockquote, .prose figure { margin: 0 0 1.25em; }
-.prose h2, .prose h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.15; margin: 2em 0 .5em; }
+.prose h2, .prose h3 { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.05; letter-spacing: -.02em; margin: 1.6em 0 .4em; }
 .prose h2 { font-size: 1.9rem; }
 .prose h3 { font-size: 1.45rem; }
 .prose a { color: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
@@ -63,6 +63,6 @@
 @media (min-width: 560px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 .card { border: 1px solid var(--rule); background: var(--paper-2); padding: .9rem 1rem; }
 .card-year { margin: 0 0 .35rem; color: var(--ink-soft); }
-.card-title { font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; line-height: 1.15; margin: 0; }
+.card-title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.4rem; line-height: 1.05; margin: 0; }
 .card-title a { color: inherit; }
-.card-note { margin: .4rem 0 0; font-size: 1rem; line-height: 1.5; }
+.card-note { margin: .4rem 0 0; font-size: 1rem; line-height: 1.35; }

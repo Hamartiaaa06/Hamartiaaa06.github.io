@@ -4,9 +4,11 @@
   --ink: #1a1917;
   --ink-soft: #6b6962;
   --rule: #1a1917;
-  --font-display: "Instrument Serif", serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --display-weight: 800;
+  --body-weight: 500;
   --font-mono: "IBM Plex Mono", monospace;
-  --font-body: "Newsreader", Georgia, serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
   --measure: 66ch;
   color-scheme: light;
 }
@@ -28,7 +30,8 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 1.125rem;
-  line-height: 1.6;
+  line-height: 1.4;
+  font-weight: var(--body-weight);
   -webkit-font-smoothing: antialiased;
 }
 img, svg, video { display: block; max-width: 100%; }

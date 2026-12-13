@@ -7,7 +7,7 @@
   {% feed_meta %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:ital,wght@0,700;0,800;1,700;1,800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/base.css' | relative_url }}">
   <script src="{{ '/assets/js/theme.js' | relative_url }}"></script>
   {% assign styles = page.styles | default: layout.styles %}{% assign scripts = page.scripts | default: layout.scripts %}{% for name in styles %}<link rel="stylesheet" href="{{ '/assets/css/' | append: name | append: '.css' | relative_url }}">
