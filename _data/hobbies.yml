@@ -1,0 +1,27 @@
+# Shared by the Projects page (items) and the Now page (now).
+# Add entries under `items` as you make things; leave `now` empty to hide a line.
+- key: games
+  label: Games
+  verb: Playing
+  now: ""
+  items: []
+- key: reading
+  label: Reading
+  verb: Reading
+  now: ""
+  items: []
+- key: music
+  label: Music
+  verb: Listening to
+  now: ""
+  items: []
+- key: making
+  label: Drawing & making
+  verb: Making
+  now: ""
+  items: []
+# An item looks like:
+#   - title: Pixel cat sticker sheet
+#     year: 2026
+#     note: Twelve stickers drawn on my phone.
+#     url: ""          # optional link

@@ -1,0 +1,44 @@
+title: Galieee
+description: A personal notebook about everyday life, the things I play and make, and the stuff I build.
+author:
+  name: Galieee
+
+# If the repository is named <your-username>.github.io, leave baseurl empty.
+# If it has any other name, set baseurl to "/<repository-name>".
+url: ""
+baseurl: ""
+
+# Leave a url empty to hide that link.
+socials:
+  - label: GitHub
+    url: ""
+  - label: Instagram
+    url: ""
+  - label: Email
+    url: ""        # mailto:you@example.com
+  - label: Letterboxd
+    url: ""
+
+# The shelf adds blank volumes until it holds at least this many books.
+shelf_min_volumes: 11
+
+permalink: /:year/:month/:day/:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "" }
+    values: { layout: page }
+
+exclude:
+  - README.md
+  - CONTRACT.md
+  - todo.md
+  - Gemfile
+  - Gemfile.lock

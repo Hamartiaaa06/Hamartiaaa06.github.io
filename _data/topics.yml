@@ -1,0 +1,14 @@
+# Every post's `topic:` must be one of these keys.
+# cloth = spine and cover colour, ink = the foil colour printed on it.
+journal:
+  label: Journal
+  cloth: "#5f6447"
+  ink: "#e3bf6a"
+hobbies:
+  label: Hobbies
+  cloth: "#2d4a7c"
+  ink: "#efe6d2"
+tech:
+  label: Tech & projects
+  cloth: "#6e2b36"
+  ink: "#efe6d2"
