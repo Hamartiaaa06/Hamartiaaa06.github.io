@@ -1,6 +1,6 @@
 <footer class="site-footer label">
   <ul>
-    {% for s in site.socials %}{% if s.url != blank %}<li><a href="{{ s.url }}" rel="me noopener">[ {{ s.label }} ]</a></li>
+    {% for s in site.socials %}{% if s.url and s.url != "" %}<li><a href="{{ s.url }}" rel="me noopener">[ {{ s.label }} ]</a></li>
     {% endif %}{% endfor %}<li><a href="{{ '/feed.xml' | relative_url }}">[ RSS ]</a></li>
   </ul>
   <p>&copy; {{ site.time | date: '%Y' }} Galieee</p>
