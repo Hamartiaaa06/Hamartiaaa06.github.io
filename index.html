@@ -27,13 +27,7 @@ bare_footer: true
   <div class="shelf__strip" aria-hidden="true">
     <div class="strip__track">
       {%- for book in books -%}
-        {%- if book.shelf_order -%}
-          {%- assign label = "Page" -%}
-        {%- else -%}
-          {%- assign t = site.data.topics[book.topic] -%}
-          {%- assign label = t.label | default: book.topic -%}
-        {%- endif -%}
-        <span class="strip__item{% if forloop.index0 == sel %} is-selected{% endif %}" style="--len:{{ book.title | size }}">{{ book.title | escape }}<sup class="strip__tag">({{ label | escape }})</sup></span>
+        <span class="strip__item{% if forloop.index0 == sel %} is-selected{% endif %}" style="--len:{{ book.title | size }}">{{ book.title | escape }}</span>
       {%- else -%}
         <span class="strip__item is-selected">Nothing on the shelf yet</span>
       {%- endfor -%}

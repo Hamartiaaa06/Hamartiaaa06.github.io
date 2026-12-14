@@ -72,18 +72,6 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
   opacity: 1;
   cursor: default;
 }
-.strip__tag {
-  position: absolute;
-  top: 0.45em;
-  left: 100%;
-  margin-left: 0.5rem;
-  font: 400 0.7rem / 1 var(--font-mono, monospace);
-  letter-spacing: 0;
-  color: var(--ink-soft, #5a5750);
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.strip__item.is-selected .strip__tag { opacity: 1; }
 
 /* ---------- Stage and row ---------- */
 
@@ -476,7 +464,6 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
     white-space: normal; text-wrap: balance; text-align: center;
     font-size: calc(var(--tsize) * min(0.8, 26 / var(--len, 1)));
   }
-  .strip__tag { top: 0; left: auto; right: 0; margin: 0; }
 }
 
 /* ---------- With JS ---------- */
