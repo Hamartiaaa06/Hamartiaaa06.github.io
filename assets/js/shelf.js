@@ -3,7 +3,7 @@
    `view` is "shelf", "about" or "list".
    `drag` is null, or { anchor, offset } while a pointer glides the shelf: the stage centre sits
    `offset` px right of book `anchor`'s centre on the live row. The selected cover folds to a spine
-   and the book nearest the centre is lit; letting go selects it.
+   and the book the shelf would settle on is lit; letting go selects it.
    render() derives every visual from it: the cover, the centred title, the bar and the URL hash. */
 (() => {
   const shelf = document.getElementById("shelf");
@@ -40,8 +40,19 @@
   /* Sizes come from CSS custom properties, so the maths here matches the stylesheet. */
   const num = (name) => parseFloat(getComputedStyle(shelf).getPropertyValue(name));
   const mid = (el) => el.offsetLeft + el.offsetWidth / 2;
-  const nearest = (centres, pos) =>
-    centres.reduce((best, c, i) => (Math.abs(c - pos) < Math.abs(centres[best] - pos) ? i : best), 0);
+  /* How far along the row `pos` is, in books: 2.5 is halfway between the centres of books 2 and 3. */
+  function indexAt(centres, pos) {
+    if (centres.length < 2) return 0;
+    let i = 0;
+    while (i < centres.length - 2 && centres[i + 1] <= pos) i++;
+    return i + Math.max(0, Math.min(1, (pos - centres[i]) / (centres[i + 1] - centres[i])));
+  }
+  /* The shelf moves on to a neighbour only once it is HOLD of a book past halfway towards it. */
+  const HOLD = 0.2;
+  function landing(at) {
+    const d = at - state.selected;
+    return state.selected + Math.sign(d) * Math.max(0, Math.floor(Math.abs(d) + 0.5 - HOLD));
+  }
 
   /* Where the stage centre sits on the row while gliding, in px, measured on the live row so the
      folding cover stays in step. Past the first or last book the shelf gives, up to OVERDRAG px. */
@@ -61,7 +72,8 @@
     let glide = null;
     if (state.drag) {
       glide = glidePos();
-      lit = nearest(glide.centres, glide.pos);
+      glide.at = indexAt(glide.centres, glide.pos);
+      lit = landing(glide.at);
       row.style.setProperty("--x", `${-glide.pos}px`);
     } else {
       const u = num("--u");
@@ -88,12 +100,9 @@
     /* The strip slides between titles in proportion to how far the row is between their books. */
     let sx = mid(books[lit].strip);
     if (glide && books.length > 1) {
-      const { centres, pos } = glide;
-      let i = 0;
-      while (i < centres.length - 2 && centres[i + 1] <= pos) i++;
-      const t = Math.max(0, Math.min(1, (pos - centres[i]) / (centres[i + 1] - centres[i])));
+      const i = Math.min(Math.floor(glide.at), books.length - 2);
       const a = mid(books[i].strip);
-      sx = a + (mid(books[i + 1].strip) - a) * t;
+      sx = a + (mid(books[i + 1].strip) - a) * (glide.at - i);
     }
     track.style.setProperty("--sx", `${-sx}px`);
   }
@@ -197,7 +206,7 @@
     e.preventDefault();
   });
 
-  /* Horizontal wheel or trackpad: one step per gesture, so inertia does not skip books. */
+  /* Horizontal wheel or trackpad: one step per firm gesture, so a brush or inertia does not skip books. */
   let wheelSum = 0;
   let wheelLock = 0;
   stage.addEventListener(
@@ -208,20 +217,21 @@
       e.preventDefault();
       if (e.timeStamp < wheelLock) return;
       wheelSum += d;
-      if (Math.abs(wheelSum) > 50) {
+      if (Math.abs(wheelSum) > 120) {
         step(Math.sign(wheelSum));
         wheelSum = 0;
-        wheelLock = e.timeStamp + 380;
+        wheelLock = e.timeStamp + 600;
       }
     },
     { passive: false }
   );
 
-  /* Drag or swipe: the row and the strip follow the pointer 1:1 and the book nearest the centre
-     is lit. Letting go carries the release speed on for THROW ms and settles on the nearest book.
+  /* Drag or swipe: once a pointer has gone DEADZONE px the row and the strip follow it 1:1, and the
+     book it would settle on is lit. A release faster than FLICK moves on one more book, never more.
      A pointer that wanders less than TAP px is a tap; one that sets off mostly vertically scrolls. */
   const TAP = 8; // px
-  const THROW = 200; // ms
+  const DEADZONE = 24; // px
+  const FLICK = 0.5; // px per ms
   const SAMPLE = 100; // ms of movement the release speed is measured over
   let grip = null; // the pointer on the shelf: { id, x, y, base, trail: [{ t, x }] }
 
@@ -245,7 +255,9 @@
     const dx = e.clientX - grip.x;
     const dy = e.clientY - grip.y;
     if (!state.drag) {
-      if (Math.hypot(dx, dy) < TAP) return;
+      const moved = Math.hypot(dx, dy);
+      if (moved >= TAP) swiped = true;
+      if (moved < DEADZONE) return;
       if (Math.abs(dy) >= Math.abs(dx)) {
         grip = null;
         return;
@@ -253,19 +265,20 @@
       /* Take hold of the shelf where it is on screen, even mid-settle, so it never jumps. */
       const anchor = state.selected;
       grip.base = -new DOMMatrixReadOnly(getComputedStyle(row).transform).m41 - mid(books[anchor].el);
+      grip.x = e.clientX;
       stage.setPointerCapture(e.pointerId);
       shelf.classList.remove("is-settling");
-      swiped = true;
       state.view = "shelf";
       state.drag = { anchor, offset: grip.base };
       requestAnimationFrame(follow);
     }
-    state.drag.offset = grip.base - dx;
+    state.drag.offset = grip.base - (e.clientX - grip.x);
     grip.trail.push({ t: e.timeStamp, x: e.clientX });
     while (grip.trail.length > 2 && e.timeStamp - grip.trail[0].t > SAMPLE) grip.trail.shift();
   });
 
   function letGo(e) {
+    if (swiped) setTimeout(() => (swiped = false), 50);
     if (!grip || e.pointerId !== grip.id) return;
     const { trail } = grip;
     grip = null;
@@ -276,10 +289,10 @@
     const moving = e.type === "pointerup" && e.timeStamp - last.t < 50 && last.t > first.t;
     const speed = moving ? (last.x - first.x) / (last.t - first.t) : 0; // px per ms
     const { centres, pos } = glidePos();
+    const flick = Math.abs(speed) > FLICK ? -Math.sign(speed) : 0;
     state.drag = null;
-    setTimeout(() => (swiped = false), 50);
     shelf.classList.add("is-settling");
-    select(nearest(centres, pos - speed * THROW));
+    select(landing(indexAt(centres, pos) + flick));
   }
   row.addEventListener("transitionend", (e) => {
     if (e.target === row) shelf.classList.remove("is-settling");
