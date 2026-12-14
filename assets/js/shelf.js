@@ -128,7 +128,7 @@
     /* Only on change: render() runs every frame of a glide, and the bar title is a live region. */
     if (barTitle.textContent !== cur.title) barTitle.textContent = cur.title;
     barOpen.href = cur.face.href;
-    barOpen.textContent = `Open ${cur.kind} [+]`;
+    barOpen.textContent = `Open ${cur.kind}`;
     layout();
   }
 

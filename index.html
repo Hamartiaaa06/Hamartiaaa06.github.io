@@ -137,9 +137,9 @@ bare_footer: true
     <p class="bar__now" aria-live="polite"><span aria-hidden="true">[&#9656;]</span> <span class="bar__title">{% if current %}{{ current.title | escape }}{% else %}Nothing on the shelf yet{% endif %}</span></p>
     {%- if current %}
     <div class="bar__actions">
-      <a class="bar__open" href="{{ current.url | relative_url }}">Open {% if current.shelf_order %}page{% else %}post{% endif %} [+]</a>
+      <a class="bar__open" href="{{ current.url | relative_url }}">Open {% if current.shelf_order %}page{% else %}post{% endif %}</a>
       <span class="bar__sep" aria-hidden="true">|</span>
-      <button class="bar__all" type="button" aria-expanded="false" aria-controls="shelf-list">All posts [<span class="sign" aria-hidden="true"></span>]</button>
+      <button class="bar__all" type="button" aria-expanded="false" aria-controls="shelf-list">All posts</button>
     </div>
     {%- endif %}
   </div>

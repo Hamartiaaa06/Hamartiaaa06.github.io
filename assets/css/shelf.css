@@ -314,7 +314,7 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
   margin-bottom: calc(10px * var(--u));
   background: currentColor;
 }
-/* The About button covers the subtitle exactly; with JS the subtitle gains a quiet [+]. */
+/* The About button covers the subtitle exactly. */
 .cover__about {
   position: absolute;
   inset: 0;
@@ -326,13 +326,6 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 }
 .cover__about:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .cover__subtitle:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.shelf.is-live .cover__subtitle::after {
-  content: "[+]";
-  margin-left: 0.4em;
-  font: 500 max(9px, calc(11px * var(--u))) / 1 var(--font-mono, monospace);
-  font-style: normal;
-  white-space: nowrap;
-}
 .cover__motif {
   position: absolute;
   top: 38%;
@@ -361,13 +354,6 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
   background-image: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22));
   color: var(--ink);
   cursor: pointer;
-}
-.about::after {
-  content: "[\2212]";
-  position: absolute;
-  bottom: calc(28px * var(--u));
-  left: calc(32px * var(--u));
-  font: 500 max(10px, calc(11px * var(--u))) / 1 var(--font-mono, monospace);
 }
 .about p { margin: 0; }
 .about__meta {
@@ -416,8 +402,6 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 .bar__open:focus-visible,
 .bar__all:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 3px; }
 .bar__sep { color: var(--rule, #bdb9ae); }
-.sign::before { content: "+"; }
-.bar__all[aria-expanded="true"] .sign::before { content: "\2212"; }
 @media (max-width: 700px) {
   .bar__now { flex-basis: 100%; }
   .bar__actions { width: 100%; justify-content: space-between; }
