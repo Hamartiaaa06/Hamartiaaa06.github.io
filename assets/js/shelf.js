@@ -216,7 +216,10 @@
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
       if (!d) return;
       e.preventDefault();
-      if (e.timeStamp < wheelLock) return;
+      if (e.timeStamp < wheelLock) {
+        wheelLock = Math.max(wheelLock, e.timeStamp + 250);
+        return;
+      }
       /* Only one unbroken gesture counts towards a step: brushes seconds apart do not add up. */
       if (e.timeStamp - wheelLast > 250) wheelSum = 0;
       wheelLast = e.timeStamp;
@@ -269,7 +272,7 @@
       /* Take hold of the shelf where it is on screen, even mid-settle, so it never jumps. */
       const anchor = state.selected;
       grip.base = -new DOMMatrixReadOnly(getComputedStyle(row).transform).m41 - mid(books[anchor].el);
-      grip.x = e.clientX;
+      grip.x += (dx * DEADZONE) / moved;
       stage.setPointerCapture(e.pointerId);
       shelf.classList.remove("is-settling");
       state.view = "shelf";
