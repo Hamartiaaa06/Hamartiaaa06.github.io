@@ -134,25 +134,28 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 
 /* ---------- A book (blank volume or post) ---------- */
 
+/* The book's own cloth fades by scaling every alpha with --f, since opacity on the book would
+   flatten it (see the fade rule below). */
 .book {
-  --band: rgba(255, 255, 255, 0.16);
+  --f: var(--fade, 1);
+  --band: rgb(255 255 255 / calc(0.16 * var(--f)));
   position: relative;
   flex: none;
   margin-right: calc(var(--bk) * var(--u) * 1px);
   width: calc(var(--w) * var(--u) * 1px);
   height: calc(var(--sh) * var(--u) * 1px);
   transform-style: preserve-3d;
-  background-color: var(--cloth);
+  background-color: color-mix(in srgb, var(--cloth) calc(var(--f) * 100%), transparent);
   background-image:
     linear-gradient(var(--band), var(--band)),
     linear-gradient(var(--band), var(--band)),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0, rgba(255, 255, 255, 0.07) 14%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.22) 100%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+    linear-gradient(90deg, rgb(0 0 0 / calc(0.3 * var(--f))) 0, rgb(255 255 255 / calc(0.07 * var(--f))) 14%, rgb(0 0 0 / 0) 42%, rgb(0 0 0 / calc(0.22 * var(--f))) 100%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / calc(0.035 * var(--f))) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / calc(0.05 * var(--f))) 0 1px, transparent 1px 3px);
   background-position: center 6%, center 94%, 0 0, 0 0, 0 0;
   background-size: 62% 1px, 62% 1px, 100% 100%, auto, auto;
   background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
-  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.28), inset -1px 0 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 1px 0 0 rgb(0 0 0 / calc(0.28 * var(--f))), inset -1px 0 0 rgb(255 255 255 / calc(0.06 * var(--f)));
 }
 
 /* Side faces: the one that faces the middle of the screen shows through the perspective. */
@@ -167,6 +170,14 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
   background-image: linear-gradient(rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.38));
   backface-visibility: hidden;
 }
+/* A book on its way out of view fades by its parts (--fade, set by shelf.js): opacity on the book
+   itself would flatten it, and its top and side faces would vanish. A fading book is never the
+   selected one, so its cover, cover head and About stay hidden and need no fade. */
+.book::before,
+.book::after,
+.book__face,
+.book__top,
+.book__shadow { opacity: var(--fade, 1); }
 .book::before { right: 100%; transform-origin: right center; transform: rotateY(-90deg); }
 .book::after { left: 100%; transform-origin: left center; transform: rotateY(90deg); }
 

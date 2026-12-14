@@ -155,8 +155,7 @@
       const o = shown(p.turn);
       put(el, "translate", `${(p.x - d).toFixed(1)}px 0 ${p.z.toFixed(1)}px`);
       put(el, "rotate", `y ${p.signed.toFixed(4)}rad`);
-      /* Opacity below 1 flattens a 3D element, so a book in full view carries none. */
-      put(el, "opacity", o < 1 ? o.toFixed(3) : "");
+      put(el, "--fade", o < 1 ? o.toFixed(3) : "");
     }
     /* The plain spines past each end are flat, so they cannot follow the tightening curve: each
        carries on along the curve's direction at the end it stands at and fades out over the
