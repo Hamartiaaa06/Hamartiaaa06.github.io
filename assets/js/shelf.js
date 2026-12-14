@@ -107,6 +107,73 @@
     track.style.setProperty("--sx", `${-sx}px`);
   }
 
+  /* The row bends away from the viewer, and the bend tightens the further it gets from the stage
+     centre: a book u stage widths out (u = |d| / r, r = RING x the stage width) is turned
+     u x (1 + GROW x u) radians, so moving the shelf carries the books round an ever tighter curve.
+     Seen through the stage's fixed perspective, a shelf turned that far heads for a vanishing point
+     and then curls back towards the middle, so books fade out between FADE_FROM and FADE_TO radians,
+     before any of them can curl back. The bend is drawn with the `translate` and `rotate`
+     properties, which compose with the `transform` the stylesheet animates, and is redrawn every
+     frame from where the row and the books really are, so it follows a glide and every CSS
+     transition alike. */
+  const RING = 1;
+  const GROW = 2;
+  const FADE_FROM = 0.61; // rad, 35deg
+  const FADE_TO = 0.96; // rad, 55deg
+  const turnAt = (u) => u * (1 + GROW * u);
+  /* How far out, in stage widths, the shelf has turned `turn` radians: turnAt solved for u. */
+  const reach = (turn) => (Math.sqrt(1 + 4 * GROW * turn) - 1) / (2 * GROW);
+  const shown = (turn) => Math.max(0, Math.min(1, (FADE_TO - turn) / (FADE_TO - FADE_FROM)));
+  /* Where the point `d` px along the row lands, walking the curve from the centre in STEPS. */
+  const STEPS = 24;
+  function onCurve(d, r) {
+    const s = Math.sign(d);
+    const h = Math.abs(d) / STEPS;
+    let x = 0;
+    let z = 0;
+    for (let i = 0; i < STEPS; i++) {
+      const t = turnAt(((i + 0.5) * h) / r);
+      x += Math.cos(t) * h;
+      z -= Math.sin(t) * h;
+    }
+    const turn = turnAt(Math.abs(d) / r);
+    return { x: s * x, z, turn, signed: s * turn };
+  }
+  const drawn = new Map();
+  function put(el, prop, value) {
+    if (drawn.get(el)?.[prop] === value) return;
+    drawn.set(el, { ...drawn.get(el), [prop]: value });
+    if (prop.startsWith("--")) el.style.setProperty(prop, value);
+    else el.style[prop] = value;
+  }
+  function bend() {
+    const r = stage.clientWidth * RING;
+    const x = new DOMMatrixReadOnly(getComputedStyle(row).transform).m41;
+    for (const el of row.children) {
+      const d = x + mid(el);
+      const p = onCurve(d, r);
+      const o = shown(p.turn);
+      put(el, "translate", `${(p.x - d).toFixed(1)}px 0 ${p.z.toFixed(1)}px`);
+      put(el, "rotate", `y ${p.signed.toFixed(4)}rad`);
+      /* Opacity below 1 flattens a 3D element, so a book in full view carries none. */
+      put(el, "opacity", o < 1 ? o.toFixed(3) : "");
+    }
+    /* The plain spines past each end are flat, so they cannot follow the tightening curve: each
+       carries on along the curve's direction at the end it stands at and fades out over the
+       stretch where the books would (--lf..--lt from its end, and their r twins). */
+    for (const [side, d] of [["l", x], ["r", x + row.offsetWidth]]) {
+      const p = onCurve(d, r);
+      const from = Math.max(0, reach(FADE_FROM) * r - Math.abs(d));
+      const to = Math.max(0, reach(FADE_TO) * r - Math.abs(d));
+      put(row, `--${side}x`, `${(p.x - d).toFixed(1)}px`);
+      put(row, `--${side}z`, `${p.z.toFixed(1)}px`);
+      put(row, `--${side}a`, `${p.signed.toFixed(4)}rad`);
+      put(row, `--${side}f`, `${from.toFixed(1)}px`);
+      put(row, `--${side}t`, `${to.toFixed(1)}px`);
+    }
+    requestAnimationFrame(bend);
+  }
+
   function render() {
     const { selected, view, drag } = state;
     const cur = books[selected];
@@ -317,6 +384,7 @@
 
   shelf.classList.add("is-live");
   render();
+  bend();
   if (document.fonts) document.fonts.ready.then(layout);
   requestAnimationFrame(() => requestAnimationFrame(() => shelf.classList.add("is-ready")));
 })();

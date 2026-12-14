@@ -41,7 +41,7 @@ bare_footer: true
           {%- assign n = forloop.index0 -%}
           {%- assign ci = n | modulo: cloths.size -%}
           {%- assign wi = n | times: 3 | plus: 1 | modulo: widths.size -%}
-          <li class="book book--blank" aria-hidden="true" data-w="{{ widths[wi] }}" style="--w:{{ widths[wi] }};--cloth:{{ cloths[ci] }}"><span class="book__shadow"></span></li>
+          <li class="book book--blank" aria-hidden="true" data-w="{{ widths[wi] }}" style="--w:{{ widths[wi] }};--cloth:{{ cloths[ci] }}"><span class="book__top"></span><span class="book__shadow"></span></li>
         {%- endfor -%}
       {%- endif -%}
 
@@ -94,6 +94,7 @@ bare_footer: true
             <p class="about__meta">{{ meta }}</p>
             <p class="about__text">{{ blurb | escape_once }}</p>
           </div>
+          <span class="book__top" aria-hidden="true"></span>
           <span class="book__shadow" aria-hidden="true"></span>
         </li>
       {%- endfor -%}
@@ -103,7 +104,7 @@ bare_footer: true
           {%- assign n = forloop.index0 | plus: 2 -%}
           {%- assign ci = n | modulo: cloths.size -%}
           {%- assign wi = n | times: 3 | plus: 1 | modulo: widths.size -%}
-          <li class="book book--blank" aria-hidden="true" data-w="{{ widths[wi] }}" style="--w:{{ widths[wi] }};--cloth:{{ cloths[ci] }}"><span class="book__shadow"></span></li>
+          <li class="book book--blank" aria-hidden="true" data-w="{{ widths[wi] }}" style="--w:{{ widths[wi] }};--cloth:{{ cloths[ci] }}"><span class="book__top"></span><span class="book__shadow"></span></li>
         {%- endfor -%}
       {%- endif -%}
     </ul>
