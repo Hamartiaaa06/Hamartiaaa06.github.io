@@ -1,5 +1,5 @@
 /* Home page shelf. State is one object: { selected, view }.
-   `selected` indexes `books`: the selectable volumes, pages then posts, in shelf order.
+   `selected` indexes `books`: the selectable volumes, posts then pages, in shelf order.
    `view` is "shelf", "about" or "list".
    render() derives every visual from it: the cover, the centred title, the bar and the URL hash. */
 (() => {

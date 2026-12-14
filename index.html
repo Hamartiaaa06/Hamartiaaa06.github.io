@@ -5,15 +5,16 @@ scripts: [shelf]
 bare_footer: true
 ---
 {%- comment -%}
-  Home page: a shelf of books. Pages that set `shelf_order` in their front matter
-  come first, then posts newest first, padded with blank volumes. A post's colours
+  Home page: a shelf of books. Posts come first, oldest first, then the pages that
+  set `shelf_order` in their front matter, highest first, padded with blank volumes.
+  The newest post starts selected (the first page when there are no posts). A post's colours
   come from site.data.topics[post.topic], a page's from its own `cloth` and `ink`.
   shelf.js adds the interaction; without it every spine is still a link and the list shows.
 {%- endcomment -%}
 {%- assign posts = site.posts -%}
 {%- assign shelf_pages = site.pages | where_exp: "p", "p.shelf_order" | sort: "shelf_order" -%}
-{%- assign books = shelf_pages | concat: posts -%}
-{%- if posts.size > 0 -%}{%- assign sel = shelf_pages.size -%}{%- else -%}{%- assign sel = 0 -%}{%- endif -%}
+{%- assign books = shelf_pages | concat: posts | reverse -%}
+{%- assign sel = posts.size | minus: 1 | at_least: 0 -%}
 {%- assign min_volumes = site.shelf_min_volumes | default: 11 -%}
 {%- assign need = min_volumes | minus: books.size -%}
 {%- if need < 0 -%}{%- assign need = 0 -%}{%- endif -%}
