@@ -209,6 +209,7 @@
   /* Horizontal wheel or trackpad: one step per firm gesture, so a brush or inertia does not skip books. */
   let wheelSum = 0;
   let wheelLock = 0;
+  let wheelLast = 0;
   stage.addEventListener(
     "wheel",
     (e) => {
@@ -216,6 +217,9 @@
       if (!d) return;
       e.preventDefault();
       if (e.timeStamp < wheelLock) return;
+      /* Only one unbroken gesture counts towards a step: brushes seconds apart do not add up. */
+      if (e.timeStamp - wheelLast > 250) wheelSum = 0;
+      wheelLast = e.timeStamp;
       wheelSum += d;
       if (Math.abs(wheelSum) > 120) {
         step(Math.sign(wheelSum));
@@ -278,7 +282,6 @@
   });
 
   function letGo(e) {
-    if (swiped) setTimeout(() => (swiped = false), 50);
     if (!grip || e.pointerId !== grip.id) return;
     const { trail } = grip;
     grip = null;
@@ -299,6 +302,9 @@
   });
   stage.addEventListener("pointerup", letGo);
   stage.addEventListener("pointercancel", letGo);
+  /* The click a wandering pointer ends in is cancelled, even when it is let go off the stage. */
+  for (const type of ["pointerup", "pointercancel"])
+    window.addEventListener(type, () => swiped && setTimeout(() => (swiped = false), 50));
 
   window.addEventListener("hashchange", () => {
     const i = slugIndex(location.hash);
