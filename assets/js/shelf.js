@@ -22,7 +22,7 @@
     slug: el.dataset.slug,
     title: el.dataset.title,
     face: $(".book__face", el),
-    aboutBtn: $(".pill--about", el),
+    aboutBtn: $(".cover__about", el),
     about: $(".about", el),
     strip: stripItems[i],
   }));
@@ -68,7 +68,6 @@
       b.strip.classList.toggle("is-selected", on);
       if (on) b.face.setAttribute("aria-current", "true");
       else b.face.removeAttribute("aria-current");
-      if (!b.about) return; // pages carry no About overlay
       b.about.hidden = !aboutOpen;
       b.aboutBtn.setAttribute("aria-expanded", String(aboutOpen));
     });
@@ -102,20 +101,24 @@
     render();
   };
 
-  /* Clicks: a spine selects, the selected cover follows its link, pills do their own thing. */
+  /* Clicks: a spine selects, the selected cover follows its link,
+     its subtitle toggles About, and a click on the open overlay closes it. */
   let swiped = false;
   row.addEventListener("click", (e) => {
-    if (e.target.closest(".pill--about")) {
-      setView(state.view === "about" ? "shelf" : "about");
-      return;
-    }
     if (swiped) {
       e.preventDefault();
       return;
     }
+    if (e.target.closest(".cover__about")) {
+      setView(state.view === "about" ? "shelf" : "about");
+      return;
+    }
+    if (e.target.closest(".about")) {
+      setView("shelf");
+      return;
+    }
     const i = books.findIndex((b) => b.el.contains(e.target));
-    if (i < 0 || e.target.closest(".pills, .about")) return;
-    if (i !== state.selected) {
+    if (i >= 0 && i !== state.selected) {
       e.preventDefault();
       select(i);
     }

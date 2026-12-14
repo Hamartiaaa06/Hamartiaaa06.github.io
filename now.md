@@ -4,6 +4,7 @@ title: Now
 permalink: /now/
 shelf_order: 3
 subtitle: What I'm up to these days
+description: "A short note on what I'm playing, reading, listening to and making at the moment."
 cloth: "#d5c7a6"
 ink: "#3a3027"
 updated: 2026-12-13

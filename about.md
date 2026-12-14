@@ -4,6 +4,7 @@ title: About
 permalink: /about/
 shelf_order: 1
 subtitle: Who keeps this shelf, and what goes on it
+description: "A little about this blog. It's mostly a personal journal, with posts on games, books, music, drawing and making things, and now and then a small tech project."
 cloth: "#c09a4e"
 ink: "#2a2216"
 ---

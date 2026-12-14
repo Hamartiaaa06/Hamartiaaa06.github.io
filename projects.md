@@ -4,6 +4,7 @@ title: Projects
 permalink: /projects/
 shelf_order: 2
 subtitle: The things I make, play and build
+description: "A running list of the things I make, play and build, sorted into games, reading, music, and drawing and making."
 cloth: "#2f5a57"
 ink: "#ece3cc"
 ---

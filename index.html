@@ -58,6 +58,8 @@ bare_footer: true
           {%- assign label = "Page" -%}
           {%- assign cloth = book.cloth -%}
           {%- assign ink = book.ink -%}
+          {%- capture meta -%}{{ label }}{% if book.updated %} &middot; Updated <time datetime="{{ book.updated | date_to_xmlschema }}">{{ book.updated | date: "%-d %B %Y" }}</time>{% endif %}{%- endcapture -%}
+          {%- assign blurb = book.description -%}
         {%- else -%}
           {%- assign kind = "post" -%}
           {%- assign slug = book.slug -%}
@@ -65,6 +67,8 @@ bare_footer: true
           {%- assign label = t.label | default: book.topic -%}
           {%- assign cloth = t.cloth -%}
           {%- assign ink = t.ink -%}
+          {%- capture meta -%}<time datetime="{{ book.date | date_to_xmlschema }}">{{ book.date | date: "%-d %B %Y" }}</time> &middot; {{ label | escape }}{%- endcapture -%}
+          {%- assign blurb = book.excerpt | strip_html | strip_newlines | truncatewords: 30 -%}
         {%- endif -%}
         {%- assign on = false -%}{%- if forloop.index0 == sel -%}{%- assign on = true -%}{%- endif -%}
         {%- assign wi = forloop.index0 | times: 5 | modulo: widths.size -%}
@@ -82,12 +86,6 @@ bare_footer: true
             </span>
             <span class="cover" aria-hidden="true">
               <span class="cover__tab">G</span>
-              <span class="cover__head">
-                <span class="cover__title">{{ book.title | escape }}</span>
-                {%- if book.subtitle %}
-                <span class="cover__subtitle">{{ book.subtitle | escape }}</span>
-                {%- endif %}
-              </span>
               <svg class="cover__motif{% if flip == 1 %} is-flipped{% endif %}" viewBox="0 0 60 300" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" focusable="false">
                 <path d="M30 14C48 44 12 74 30 104S48 164 30 194 12 254 30 284"/>
                 <path d="M30 104l-12-12M30 104l12-12M30 194l-12-12M30 194l12-12M30 44l9-6M30 244l-9 6"/>
@@ -97,18 +95,18 @@ bare_footer: true
               <span class="cover__author">{{ site.author.name | default: site.title | escape }}</span>
             </span>
           </a>
-          <div class="pills">
-            <a class="pill pill--open" href="{{ book.url | relative_url }}">+ Open {{ kind }} +</a>
-            {%- if kind == "post" %}
-            <button class="pill pill--about" type="button" aria-expanded="false" aria-controls="about-{{ slug }}">+ About this +</button>
-            {%- endif %}
+          {%- comment -%}
+            The cover's title and subtitle sit beside the link, not in it, so the subtitle can hold
+            the About button. Clicks anywhere else on them fall through to the link underneath.
+          {%- endcomment %}
+          <div class="cover__head">
+            <span class="cover__title" aria-hidden="true">{{ book.title | escape }}</span>
+            <span class="cover__subtitle{% unless book.subtitle %} cover__subtitle--none{% endunless %}">{{ book.subtitle | default: "About this" | escape }}<button class="cover__about" type="button" aria-expanded="false" aria-controls="about-{{ slug }}" aria-label="About this {{ kind }}"></button></span>
           </div>
-          {%- if kind == "post" %}
           <div class="about" id="about-{{ slug }}" hidden>
-            <p class="about__meta"><time datetime="{{ book.date | date_to_xmlschema }}">{{ book.date | date: "%-d %B %Y" }}</time> &middot; {{ label | escape }}</p>
-            <p class="about__text">{{ book.excerpt | strip_html | strip_newlines | truncatewords: 30 | escape_once }}</p>
+            <p class="about__meta">{{ meta }}</p>
+            <p class="about__text">{{ blurb | escape_once }}</p>
           </div>
-          {%- endif %}
           <span class="book__shadow" aria-hidden="true"></span>
         </li>
       {%- endfor -%}
