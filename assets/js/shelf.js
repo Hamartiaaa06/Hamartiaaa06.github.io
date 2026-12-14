@@ -1,6 +1,9 @@
-/* Home page shelf. State is one object: { selected, view }.
+/* Home page shelf. State is one object: { selected, view, drag }.
    `selected` indexes `books`: the selectable volumes, posts then pages, in shelf order.
    `view` is "shelf", "about" or "list".
+   `drag` is null, or { anchor, offset } while a pointer glides the shelf: the stage centre sits
+   `offset` px right of book `anchor`'s centre on the live row. The selected cover folds to a spine
+   and the book nearest the centre is lit; letting go selects it.
    render() derives every visual from it: the cover, the centred title, the bar and the URL hash. */
 (() => {
   const shelf = document.getElementById("shelf");
@@ -32,40 +35,77 @@
   /* With no matching hash, start on the book the markup marks selected (the newest post). */
   const rendered = books.findIndex((b) => b.el.classList.contains("is-selected"));
   const hashed = slugIndex(location.hash);
-  const state = { selected: hashed >= 0 ? hashed : Math.max(0, rendered), view: "shelf" };
+  const state = { selected: hashed >= 0 ? hashed : Math.max(0, rendered), view: "shelf", drag: null };
 
   /* Sizes come from CSS custom properties, so the maths here matches the stylesheet. */
   const num = (name) => parseFloat(getComputedStyle(shelf).getPropertyValue(name));
+  const mid = (el) => el.offsetLeft + el.offsetWidth / 2;
+  const nearest = (centres, pos) =>
+    centres.reduce((best, c, i) => (Math.abs(c - pos) < Math.abs(centres[best] - pos) ? i : best), 0);
+
+  /* Where the stage centre sits on the row while gliding, in px, measured on the live row so the
+     folding cover stays in step. Past the first or last book the shelf gives, up to OVERDRAG px. */
+  const OVERDRAG = 70;
+  function glidePos() {
+    const centres = books.map((b) => mid(b.el));
+    const lo = centres[0];
+    const hi = centres[centres.length - 1];
+    const raw = centres[state.drag.anchor] + state.drag.offset;
+    const give = (d) => OVERDRAG * Math.tanh(d / (OVERDRAG * 3));
+    const pos = raw < lo ? lo - give(lo - raw) : raw > hi ? hi + give(raw - hi) : raw;
+    return { centres, pos };
+  }
 
   function layout() {
-    const u = num("--u");
-    const cw = num("--cw");
-    const gap = num("--gap");
-    const bk = num("--bk");
-    const current = books[state.selected].el;
-    let x = 0;
-    for (const el of row.children) {
-      if (el === current) {
-        x += gap + cw / 2;
-        break;
+    let lit = state.selected;
+    let glide = null;
+    if (state.drag) {
+      glide = glidePos();
+      lit = nearest(glide.centres, glide.pos);
+      row.style.setProperty("--x", `${-glide.pos}px`);
+    } else {
+      const u = num("--u");
+      const cw = num("--cw");
+      const gap = num("--gap");
+      const bk = num("--bk");
+      const current = books[state.selected].el;
+      let x = 0;
+      for (const el of row.children) {
+        if (el === current) {
+          x += gap + cw / 2;
+          break;
+        }
+        x += +el.dataset.w + bk;
       }
-      x += +el.dataset.w + bk;
+      row.style.setProperty("--x", `${-x * u}px`);
     }
-    row.style.setProperty("--x", `${-x * u}px`);
 
-    const item = books[state.selected].strip;
-    track.style.setProperty("--sx", `${-(item.offsetLeft + item.offsetWidth / 2)}px`);
+    books.forEach((b, i) => {
+      b.el.classList.toggle("is-lit", glide !== null && i === lit);
+      b.strip.classList.toggle("is-selected", i === lit);
+    });
+
+    /* The strip slides between titles in proportion to how far the row is between their books. */
+    let sx = mid(books[lit].strip);
+    if (glide && books.length > 1) {
+      const { centres, pos } = glide;
+      let i = 0;
+      while (i < centres.length - 2 && centres[i + 1] <= pos) i++;
+      const t = Math.max(0, Math.min(1, (pos - centres[i]) / (centres[i + 1] - centres[i])));
+      const a = mid(books[i].strip);
+      sx = a + (mid(books[i + 1].strip) - a) * t;
+    }
+    track.style.setProperty("--sx", `${-sx}px`);
   }
 
   function render() {
-    const { selected, view } = state;
+    const { selected, view, drag } = state;
     const cur = books[selected];
 
     books.forEach((b, i) => {
       const on = i === selected;
       const aboutOpen = on && view === "about";
-      b.el.classList.toggle("is-selected", on);
-      b.strip.classList.toggle("is-selected", on);
+      b.el.classList.toggle("is-selected", on && !drag);
       if (on) b.face.setAttribute("aria-current", "true");
       else b.face.removeAttribute("aria-current");
       b.about.hidden = !aboutOpen;
@@ -73,9 +113,11 @@
     });
 
     shelf.dataset.view = view;
+    shelf.classList.toggle("is-gliding", drag !== null);
     list.hidden = view !== "list";
     barAll.setAttribute("aria-expanded", String(view === "list"));
-    barTitle.textContent = cur.title;
+    /* Only on change: render() runs every frame of a glide, and the bar title is a live region. */
+    if (barTitle.textContent !== cur.title) barTitle.textContent = cur.title;
     barOpen.href = cur.face.href;
     barOpen.textContent = `Open ${cur.kind} [+]`;
     layout();
@@ -95,7 +137,10 @@
     render();
   }
 
-  const step = (dir) => select(state.selected + dir);
+  /* Keys and the wheel wait while a pointer holds the shelf. */
+  const step = (dir) => {
+    if (!state.drag) select(state.selected + dir);
+  };
   const setView = (view) => {
     state.view = view;
     render();
@@ -172,24 +217,75 @@
     { passive: false }
   );
 
-  /* Swipe. */
-  let start = null;
+  /* Drag or swipe: the row and the strip follow the pointer 1:1 and the book nearest the centre
+     is lit. Letting go carries the release speed on for THROW ms and settles on the nearest book.
+     A pointer that wanders less than TAP px is a tap; one that sets off mostly vertically scrolls. */
+  const TAP = 8; // px
+  const THROW = 200; // ms
+  const SAMPLE = 100; // ms of movement the release speed is measured over
+  let grip = null; // the pointer on the shelf: { id, x, y, base, trail: [{ t, x }] }
+
+  /* A mouse drag on a link would start the browser's link drag, which cancels the pointer. */
+  row.addEventListener("dragstart", (e) => e.preventDefault());
+
+  function follow() {
+    if (!state.drag) return;
+    render();
+    requestAnimationFrame(follow);
+  }
+
   stage.addEventListener("pointerdown", (e) => {
-    start = { x: e.clientX, y: e.clientY };
+    if (!e.isPrimary || e.button !== 0 || state.drag) return;
+    grip = { id: e.pointerId, x: e.clientX, y: e.clientY, base: 0, trail: [] };
     swiped = false;
   });
-  stage.addEventListener("pointerup", (e) => {
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    start = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+
+  stage.addEventListener("pointermove", (e) => {
+    if (!grip || e.pointerId !== grip.id || !e.buttons) return;
+    const dx = e.clientX - grip.x;
+    const dy = e.clientY - grip.y;
+    if (!state.drag) {
+      if (Math.hypot(dx, dy) < TAP) return;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        grip = null;
+        return;
+      }
+      /* Take hold of the shelf where it is on screen, even mid-settle, so it never jumps. */
+      const anchor = state.selected;
+      grip.base = -new DOMMatrixReadOnly(getComputedStyle(row).transform).m41 - mid(books[anchor].el);
+      stage.setPointerCapture(e.pointerId);
+      shelf.classList.remove("is-settling");
       swiped = true;
-      setTimeout(() => (swiped = false), 50);
-      step(dx < 0 ? 1 : -1);
+      state.view = "shelf";
+      state.drag = { anchor, offset: grip.base };
+      requestAnimationFrame(follow);
     }
+    state.drag.offset = grip.base - dx;
+    grip.trail.push({ t: e.timeStamp, x: e.clientX });
+    while (grip.trail.length > 2 && e.timeStamp - grip.trail[0].t > SAMPLE) grip.trail.shift();
   });
-  stage.addEventListener("pointercancel", () => (start = null));
+
+  function letGo(e) {
+    if (!grip || e.pointerId !== grip.id) return;
+    const { trail } = grip;
+    grip = null;
+    if (!state.drag) return;
+    const first = trail[0];
+    const last = trail[trail.length - 1];
+    /* A pointer that stopped before letting go throws nothing. */
+    const moving = e.type === "pointerup" && e.timeStamp - last.t < 50 && last.t > first.t;
+    const speed = moving ? (last.x - first.x) / (last.t - first.t) : 0; // px per ms
+    const { centres, pos } = glidePos();
+    state.drag = null;
+    setTimeout(() => (swiped = false), 50);
+    shelf.classList.add("is-settling");
+    select(nearest(centres, pos - speed * THROW));
+  }
+  row.addEventListener("transitionend", (e) => {
+    if (e.target === row) shelf.classList.remove("is-settling");
+  });
+  stage.addEventListener("pointerup", letGo);
+  stage.addEventListener("pointercancel", letGo);
 
   window.addEventListener("hashchange", () => {
     const i = slugIndex(location.hash);

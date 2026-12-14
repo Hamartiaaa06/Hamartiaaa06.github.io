@@ -194,6 +194,21 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 @keyframes turn { from { transform: translateZ(0) rotateY(-32deg); } }
 .shelf.is-ready .shelf__row { transition: transform var(--dur) var(--ease); }
 
+/* Gliding: while a pointer holds the shelf, the row and the strip follow it with no lag,
+   and the book nearest the centre (lit) rises a little, ready to be pulled out on release.
+   On release (settling) the strip glides home with the row. */
+.shelf.is-live .shelf__stage { -webkit-user-select: none; user-select: none; }
+.shelf.is-gliding .shelf__row { transition: none; }
+.shelf.is-ready.is-settling .strip__track { transition: transform var(--dur) var(--ease); }
+.shelf.is-ready.is-gliding .book {
+  transition: width var(--dur) var(--ease), height var(--dur) var(--ease),
+    margin var(--dur) var(--ease), transform 0.25s var(--ease);
+}
+.book.is-lit { transform: translateY(calc(-14px * var(--u))) translateZ(16px); }
+.book.is-lit .book__face { background: rgba(255, 255, 255, 0.08); }
+.shelf.is-gliding .shelf__stage,
+.shelf.is-gliding .shelf__stage * { cursor: grabbing; }
+
 /* ---------- Spine ---------- */
 
 .book__face {
