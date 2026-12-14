@@ -241,6 +241,8 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
   font: italic var(--display-weight) calc(19px * var(--u)) / 1 var(--font-display, serif);
   opacity: 0.85;
 }
+/* A page book (About, Projects, Now) wears a square mark where a post wears a round one. */
+.book[data-kind="page"] .spine__mark { border-radius: 2px; }
 .book.is-selected .spine { opacity: 0; transition-delay: 0s; }
 
 /* ---------- Cover ---------- */

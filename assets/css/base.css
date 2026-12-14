@@ -80,7 +80,6 @@ ul { padding: 0; list-style: none; }
   gap: 1rem;
   padding: 0.6rem 0;
 }
-.site-nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 .site-nav a { text-decoration: none; color: var(--ink-soft); }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); }
 .theme-toggle {
@@ -114,7 +113,6 @@ html[data-theme="dark"] .icon-moon { display: block; }
 @media (max-width: 520px) {
   .site-header { padding-top: 0.9rem; }
   .wordmark { letter-spacing: 0.3em; }
-  .site-nav ul { gap: 0.2rem 0.9rem; }
   .label { font-size: 0.6875rem; }
 }
 

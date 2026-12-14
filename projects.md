@@ -2,6 +2,10 @@
 layout: page
 title: Projects
 permalink: /projects/
+shelf_order: 2
+subtitle: The things I make, play and build
+cloth: "#2f5a57"
+ink: "#ece3cc"
 ---
 {% for h in site.data.hobbies %}
 <section class="hobby">

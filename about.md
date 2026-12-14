@@ -2,6 +2,10 @@
 layout: page
 title: About
 permalink: /about/
+shelf_order: 1
+subtitle: Who keeps this shelf, and what goes on it
+cloth: "#c09a4e"
+ink: "#2a2216"
 ---
 Hi, I'm Galieee. This is my blog, and I get to arrange it however I like.
 

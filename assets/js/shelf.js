@@ -1,5 +1,6 @@
 /* Home page shelf. State is one object: { selected, view }.
-   `selected` indexes `books` (posts only, newest first). `view` is "shelf", "about" or "list".
+   `selected` indexes `books`: the selectable volumes, pages then posts, in shelf order.
+   `view` is "shelf", "about" or "list".
    render() derives every visual from it: the cover, the centred title, the bar and the URL hash. */
 (() => {
   const shelf = document.getElementById("shelf");
@@ -15,8 +16,9 @@
   const barAll = $(".bar__all");
 
   const stripItems = [...track.children];
-  const books = [...row.querySelectorAll(".book--post")].map((el, i) => ({
+  const books = [...row.querySelectorAll(".book[data-kind]")].map((el, i) => ({
     el,
+    kind: el.dataset.kind,
     slug: el.dataset.slug,
     title: el.dataset.title,
     face: $(".book__face", el),
@@ -27,7 +29,10 @@
   if (!books.length) return;
 
   const slugIndex = (hash) => books.findIndex((b) => b.slug === decodeURIComponent(hash.replace(/^#/, "")));
-  const state = { selected: Math.max(0, slugIndex(location.hash)), view: "shelf" };
+  /* With no matching hash, start on the book the markup marks selected (the newest post). */
+  const rendered = books.findIndex((b) => b.el.classList.contains("is-selected"));
+  const hashed = slugIndex(location.hash);
+  const state = { selected: hashed >= 0 ? hashed : Math.max(0, rendered), view: "shelf" };
 
   /* Sizes come from CSS custom properties, so the maths here matches the stylesheet. */
   const num = (name) => parseFloat(getComputedStyle(shelf).getPropertyValue(name));
@@ -63,6 +68,7 @@
       b.strip.classList.toggle("is-selected", on);
       if (on) b.face.setAttribute("aria-current", "true");
       else b.face.removeAttribute("aria-current");
+      if (!b.about) return; // pages carry no About overlay
       b.about.hidden = !aboutOpen;
       b.aboutBtn.setAttribute("aria-expanded", String(aboutOpen));
     });
@@ -72,6 +78,7 @@
     barAll.setAttribute("aria-expanded", String(view === "list"));
     barTitle.textContent = cur.title;
     barOpen.href = cur.face.href;
+    barOpen.textContent = `Open ${cur.kind} [+]`;
     layout();
   }
 

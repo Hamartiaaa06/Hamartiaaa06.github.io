@@ -2,6 +2,10 @@
 layout: page
 title: Now
 permalink: /now/
+shelf_order: 3
+subtitle: What I'm up to these days
+cloth: "#d5c7a6"
+ink: "#3a3027"
 updated: 2026-12-13
 ---
 {%- assign any = false -%}
