@@ -7,7 +7,6 @@
   --sh: 450;   /* spine height */
   --ch: 486;   /* cover height */
   --cw: 320;   /* cover width */
-  --dp: 64;    /* book depth (3D side faces) */
   --gap: 14;   /* room around the selected cover */
   --bk: 10;    /* room between books, where the side faces show */
   --p: calc(1px * var(--u));
@@ -103,6 +102,9 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 /* The book's own cloth fades by scaling every alpha with --f, since opacity on the book would
    flatten it (see the fade rule below). */
 .book {
+  /* Depth, front to back, as on a real book: a spine-out book is as deep as its cover is wide,
+     scaled to its height; the selected book faces out cover first, so it is as deep as its spine. */
+  --dp: calc(var(--cw) * var(--sh) / var(--ch));
   --f: var(--fade, 1);
   --band: rgb(255 255 255 / calc(0.16 * var(--f)));
   position: relative;
@@ -176,6 +178,7 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 }
 
 .book.is-selected {
+  --dp: var(--w);
   width: calc(var(--cw) * var(--u) * 1px);
   height: calc(var(--ch) * var(--u) * 1px);
   margin-inline: calc(var(--gap) * var(--u) * 1px);
