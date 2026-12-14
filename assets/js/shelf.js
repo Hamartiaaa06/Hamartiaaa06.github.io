@@ -118,6 +118,9 @@
      transition alike. */
   const RING = 1;
   const GROW = 2;
+  /* On a narrow stage the curve is as gentle as on one NARROWEST px wide: a tighter curve turns the
+     books beside the selected cover so far that their deep backs swing in behind it. */
+  const NARROWEST = 900; // px
   const FADE_FROM = 0.61; // rad, 35deg
   const FADE_TO = 0.96; // rad, 55deg
   const turnAt = (u) => u * (1 + GROW * u);
@@ -145,7 +148,7 @@
     else el.style[prop] = value;
   }
   function bend() {
-    const r = stage.clientWidth * RING;
+    const r = Math.max(stage.clientWidth, NARROWEST) * RING;
     const x = new DOMMatrixReadOnly(getComputedStyle(row).transform).m41;
     for (const el of row.children) {
       const d = x + mid(el);

@@ -34,7 +34,8 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 @media (min-height: 800px) { .shelf { --u: 0.9; } }
 @media (min-height: 900px) { .shelf { --u: 1; } }
 @media (max-width: 700px) {
-  .shelf { --u: 0.68; --lift: 28px; padding-bottom: 6rem; }
+  /* More room either side of the selected cover, so its deep neighbours stand clear of it. */
+  .shelf { --u: 0.68; --lift: 28px; --gap: 40; padding-bottom: 6rem; }
 }
 
 .shelf [hidden] { display: none !important; }
