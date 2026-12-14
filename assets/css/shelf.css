@@ -58,9 +58,9 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 }
 .strip__item {
   position: relative;
-  margin-inline: clamp(5rem, 9vw, 9rem);
+  margin-inline: clamp(2.5rem, 3vw, 3rem);
   font: italic var(--display-weight) calc(var(--tsize) * min(1, 32 / var(--len, 1))) / 1 var(--font-display, serif);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   color: var(--ink-soft, #5a5750);
   opacity: 0.5;
   cursor: pointer;
