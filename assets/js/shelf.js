@@ -121,8 +121,6 @@
   const FADE_FROM = 0.61; // rad, 35deg
   const FADE_TO = 0.96; // rad, 55deg
   const turnAt = (u) => u * (1 + GROW * u);
-  /* How far out, in stage widths, the shelf has turned `turn` radians: turnAt solved for u. */
-  const reach = (turn) => (Math.sqrt(1 + 4 * GROW * turn) - 1) / (2 * GROW);
   const shown = (turn) => Math.max(0, Math.min(1, (FADE_TO - turn) / (FADE_TO - FADE_FROM)));
   /* Where the point `d` px along the row lands, walking the curve from the centre in STEPS. */
   const STEPS = 24;
@@ -156,19 +154,6 @@
       put(el, "translate", `${(p.x - d).toFixed(1)}px 0 ${p.z.toFixed(1)}px`);
       put(el, "rotate", `y ${p.signed.toFixed(4)}rad`);
       put(el, "--fade", o < 1 ? o.toFixed(3) : "");
-    }
-    /* The plain spines past each end are flat, so they cannot follow the tightening curve: each
-       carries on along the curve's direction at the end it stands at and fades out over the
-       stretch where the books would (--lf..--lt from its end, and their r twins). */
-    for (const [side, d] of [["l", x], ["r", x + row.offsetWidth]]) {
-      const p = onCurve(d, r);
-      const from = Math.max(0, reach(FADE_FROM) * r - Math.abs(d));
-      const to = Math.max(0, reach(FADE_TO) * r - Math.abs(d));
-      put(row, `--${side}x`, `${(p.x - d).toFixed(1)}px`);
-      put(row, `--${side}z`, `${p.z.toFixed(1)}px`);
-      put(row, `--${side}a`, `${p.signed.toFixed(4)}rad`);
-      put(row, `--${side}f`, `${from.toFixed(1)}px`);
-      put(row, `--${side}t`, `${to.toFixed(1)}px`);
     }
     requestAnimationFrame(bend);
   }

@@ -98,40 +98,6 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
   transform: translateX(var(--x, 0px));
 }
 
-/* The shelf carries on past the last real book: flat spines fill the rest of the viewport. */
-.shelf__row::before,
-.shelf__row::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 70vw;
-  height: calc(var(--sh) * var(--u) * 1px);
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg,
-      #7c7260 0 calc(90 * var(--p)), #463f3a 0 calc(100 * var(--p)),
-      #5f4f57 0 calc(176 * var(--p)), #463f3a 0 calc(186 * var(--p)),
-      #8b8078 0 calc(286 * var(--p)), #463f3a 0 calc(296 * var(--p)),
-      #56606b 0 calc(380 * var(--p)), #463f3a 0 calc(390 * var(--p)),
-      #6d6577 0 calc(486 * var(--p)), #463f3a 0 calc(496 * var(--p)));
-}
-/* shelf.js turns them to follow the books' curve (--lx, --lz, --la) and fades them out
-   between --lf and --lt from the row's end, as the books fade; likewise the r twins. */
-.shelf__row::before {
-  right: 100%;
-  transform-origin: right bottom;
-  transform: translate3d(var(--lx, 0px), 0, var(--lz, 0px)) rotateY(var(--la, 0rad));
-  -webkit-mask-image: linear-gradient(to left, #000 var(--lf, 100vw), transparent var(--lt, 100vw));
-  mask-image: linear-gradient(to left, #000 var(--lf, 100vw), transparent var(--lt, 100vw));
-}
-.shelf__row::after {
-  left: 100%;
-  transform-origin: left bottom;
-  transform: translate3d(var(--rx, 0px), 0, var(--rz, 0px)) rotateY(var(--ra, 0rad));
-  -webkit-mask-image: linear-gradient(to right, #000 var(--rf, 100vw), transparent var(--rt, 100vw));
-  mask-image: linear-gradient(to right, #000 var(--rf, 100vw), transparent var(--rt, 100vw));
-}
-
 /* ---------- A book (blank volume or post) ---------- */
 
 /* The book's own cloth fades by scaling every alpha with --f, since opacity on the book would
