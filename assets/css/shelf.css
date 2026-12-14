@@ -326,16 +326,6 @@ html[data-theme="dark"] .shelf { --shadow: rgba(0, 0, 0, 0.5); }
 }
 .cover__about:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .cover__subtitle:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.cover__motif {
-  position: absolute;
-  top: 38%;
-  left: 50%;
-  width: auto;
-  height: 40%;
-  opacity: 0.85;
-  transform: translateX(-50%);
-}
-.cover__motif.is-flipped { transform: translateX(-50%) scaleX(-1); }
 .cover__author {
   position: absolute;
   bottom: calc(28px * var(--u));
